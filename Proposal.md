@@ -20,9 +20,119 @@
   
 <p align="justify"> Taken together, prior work indicates that while multilingual LLMs enable broad linguistic coverage, they still lack robust factual preservation and hallucination control in cross-lingual contexts. Recent analyses further show that factual accuracy depends on the language of inquiry, rather than the underlying knowledge alone [8]. These insights motivate approaches that integrate knowledge graphs, redundancy filtering, and fact-verification loops to ensure faithful multilingual compression and summarization [9], [10]. </p>
 
-#### 3. Proposed Methodology
+#### 3. Proposed Methodology: Hybrid Fact-Preserving Semantic Compression
 
+This study proposes a hybrid, fact-preserving semantic compression framework that combines **knowledge-graph-guided factual grounding**, **redundancy filtering**, and **LLM-based generation** with **hallucination-control feedback loops**.
 
+## Methodology Overview
+The framework is organized into six core phases:
+1. **Data Preparation**
+2. **Factual Backbone Construction**
+3. **Redundancy Filtering**
+4. **Hybrid Compression and Self-Correction**
+5. **Multilingual Transfer Validation**
+6. **Evaluation and Benchmarking**
+
+## Phase 1: Data Acquisition and Preprocessing
+The **EUR-Lex-Sum** dataset is used as the primary benchmark, covering English, French, and German. Each language subset contains `train.json`, `validation.json`, and `test.json` files structured as long legal documents with reference summaries.
+
+### 1.1 Dataset Loading
+All language splits are loaded and parsed into document–summary pairs.
+
+### 1.2 Exploratory Data Analysis (EDA)
+* **Document length distribution**
+* **Summary length distribution**
+* **Baseline compression ratio**
+* **Vocabulary and entity diversity** across languages
+
+### 1.3 Text Preprocessing
+* Normalization of special symbols, whitespace, and formatting.
+* Sentence segmentation.
+* Paragraph chunking for long-sequence models.
+
+### 1.4 Language-Aware Tokenization
+* **English:** Standard tokenizer.
+* **French/German:** Multilingual tokenizer (XLM-R or mBART family).
+
+## Phase 2: Factual Backbone Construction (Semantic Knowledge Graph)
+This phase builds a document-level factual skeleton to preserve meaning during compression and prevent hallucination.
+
+### 2.1 Multilingual Entity Extraction (NER)
+**Tools:** `spaCy` / `XLM-R` multilingual NER  
+**Entity Categories:**
+* `LAW`, `ORGANIZATION`, `PERSON`, `LOCATION`, `DATE`, `CASE-REFERENCE`, `NUMERIC-FACT`
+
+### 2.2 Relation Extraction
+Relations derived from syntactic dependencies and clause semantics:
+* `applies_to`, `issued_by`, `refers_to`, `defines`, `penalizes`
+
+### 2.3 Semantic Graph Construction
+Entities become nodes, and relations become edges, forming a factual backbone graph:
+> **Workflow:** Document → Sentences → Extracted Facts → Knowledge Graph
+
+## Phase 3: Redundancy & Overlap Detection (Semantic Deduplication)
+Redundant content is filtered before compression to optimize efficiency.
+
+* **Sentence Embedding Generation:** Sentence-BERT / multilingual MiniLM embeddings.
+* **Semantic Similarity Measurement:** Cosine similarity to detect paraphrase-level redundancy.
+* **Threshold-Based Deduplication:** Similarity $> 0.88$ → group as redundant clusters; retain one representative sentence.
+* **Graph-Aligned Safety Check:** Remove a sentence **only if** its facts already exist in the Knowledge Graph.
+
+## Phase 4: Hybrid Fact-Preserving Compression & Self-Correction Loop
+This is the core novelty of the framework.
+
+### 4.1 Initial LLM-Based Compression
+**Evaluated Models:**
+* `FLAN-T5` (English)
+* `mT5` / `mBART` (Multilingual)
+* `LLaMA` / `GPT-style` models
+
+**Model Instructions:**
+1. Shorten without removing facts.
+2. Avoid abstraction without evidence.
+3. Preserve legal meaning and case references.
+
+### 4.2 Factual Consistency Validation Layer
+Compressed output is verified against the knowledge graph:
+* **Missing Fact Detection:** Facts in graph but absent in output.
+* **Contradiction / Distortion Detection:** Mismatched entities or altered relations.
+* **Hallucination Detection:** New entities or relations absent in source.
+
+### 4.3 Self-Correction Feedback Loop
+> **Loop Logic:** Graph → Identify missing/incorrect facts → Refinement prompt → Corrected compression.
+
+The loop continues until all facts are preserved, the hallucination score is $0$, and the compression threshold is satisfied.
+
+## Phase 5: Cross-Domain and Cross-Lingual Transfer Validation
+* **Cross-Domain:** Small subset from a different domain (e.g., scientific or policy text).
+* **Cross-Lingual:** English-trained model evaluated on French & German subsets to demonstrate semantic consistency.
+
+## Phase 6: Evaluation and Benchmarking
+
+### 1. Factual Preservation Metrics
+* Fact-Consistency Score
+* Missing Fact Rate
+* Hallucination Rate
+* Entity-Coverage Ratio
+
+### 2. Compression Quality Metrics
+* Compression Ratio
+* ROUGE-1 / ROUGE-2 / ROUGE-L
+* Information Retention Score
+
+### 3. Human Expert Evaluation
+(Legal/Linguistic reviewers)
+* Completeness, Correctness, and Logical Clarity.
+
+### Baselines for Comparison
+* `Pegasus`, `BERTSUM`, vanilla `T5` / `mT5` summarization.
+
+## Summary of Methodological Contribution
+This methodology delivers:
+* **Knowledge-graph-guided** factual compression.
+* **Redundancy-aware** semantic filtering.
+* **LLM generation** with automated verification loops.
+* **Multilingual robustness** and significantly reduced hallucination risk.
 
 #### 4. Conclusion
 
