@@ -1,0 +1,33 @@
+# Factualizer Dependencies
+# =========================
+# Core dependencies for the Factualizer package
+
+# Data processing
+pandas>=1.5.0
+numpy>=1.21.0
+
+# NLP
+spacy>=3.4.0
+nltk>=3.7
+
+# Deep Learning
+torch>=1.13.0
+transformers>=4.25.0
+sentence-transformers>=2.2.0
+
+# Evaluation
+rouge-score>=0.1.2
+
+# Graph
+networkx>=2.8
+
+# Visualization
+matplotlib>=3.5.0
+
+# Utilities
+tqdm>=4.64.0
+
+# Development (optional)
+pytest>=7.0.0
+black>=22.0.0
+isort>=5.10.0
